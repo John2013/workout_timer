@@ -12,9 +12,7 @@ function describe(preset) {
 </script>
 
 <template>
-  <section class="panel presets" aria-labelledby="presets-title">
-    <h2 id="presets-title" class="panel__title">Сохранённые таймеры</h2>
-
+  <div class="presets">
     <p v-if="!presets.length" class="presets__empty">Пока ничего не сохранено</p>
 
     <ul v-else class="presets__list">
@@ -38,5 +36,5 @@ function describe(preset) {
         </button>
       </li>
     </ul>
-  </section>
+  </div>
 </template>

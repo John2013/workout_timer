@@ -126,4 +126,14 @@ describe('App', () => {
     expect(html).toContain('Запуск')
     expect(html).toContain('Сохранённые таймеры')
   })
+
+  it('renders the presets drawer closed by default', async () => {
+    const html = await render(App)
+
+    expect(html).toContain('id="presets-panel"')
+    expect(html).toContain('aria-expanded="false"')
+    expect(html).toContain('aria-hidden="true"')
+    expect(html).toContain('inert')
+    expect(html).not.toContain('drawer--open')
+  })
 })

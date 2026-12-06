@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import TimerForm from './components/TimerForm.vue'
 import TimerDisplay from './components/TimerDisplay.vue'
 import PresetList from './components/PresetList.vue'
@@ -17,6 +17,10 @@ const validation = computed(() => validateConfig(config.value))
 
 const message = ref('')
 const messageTone = ref('info')
+
+const isPresetsOpen = ref(false)
+const drawerToggle = ref(null)
+const drawerClose = ref(null)
 
 const phaseClass = computed(() => {
   if (status.value === 'running') {
@@ -52,6 +56,32 @@ function stopTimer() {
   stop()
 }
 
+function togglePresets() {
+  isPresetsOpen.value = !isPresetsOpen.value
+}
+
+function closePresets() {
+  isPresetsOpen.value = false
+}
+
+function onKeydown(event) {
+  if (event.key === 'Escape' && isPresetsOpen.value) {
+    closePresets()
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+
+watch(isPresetsOpen, async (open) => {
+  await nextTick()
+  if (open) {
+    drawerClose.value?.focus()
+  } else {
+    drawerToggle.value?.focus()
+  }
+})
+
 function applyPreset(preset) {
   if (isRunning.value) {
     return
@@ -61,6 +91,7 @@ function applyPreset(preset) {
     restSeconds: String(preset.restSeconds),
     rounds: String(preset.rounds),
   }
+  isPresetsOpen.value = false
   setMessage(`Загружен таймер «${preset.name}»`)
 }
 
@@ -112,6 +143,17 @@ function handleSave({ name, config: rawConfig }) {
     <header class="app__header">
       <h1>Таймер тренировки</h1>
       <span class="app__hint">Подход · отдых · повторы</span>
+      <button
+        ref="drawerToggle"
+        type="button"
+        class="drawer-toggle"
+        aria-controls="presets-panel"
+        :aria-expanded="isPresetsOpen"
+        @click="togglePresets"
+      >
+        Сохранённые
+        <span class="drawer-toggle__count">{{ presets.length }}</span>
+      </button>
     </header>
 
     <TimerDisplay
@@ -151,8 +193,32 @@ function handleSave({ name, config: rawConfig }) {
         @update:config="updateConfig"
         @save="handleSave"
       />
-
-      <PresetList :presets="presets" :disabled="isRunning" @select="applyPreset" @remove="removePreset" />
     </div>
   </main>
+
+  <div v-if="isPresetsOpen" class="drawer-backdrop" @click="closePresets"></div>
+
+  <aside
+    id="presets-panel"
+    class="drawer"
+    :class="{ 'drawer--open': isPresetsOpen }"
+    :aria-hidden="!isPresetsOpen"
+    :inert="!isPresetsOpen"
+    aria-labelledby="presets-title"
+  >
+    <header class="drawer__header">
+      <h2 id="presets-title" class="drawer__title">Сохранённые таймеры</h2>
+      <button ref="drawerClose" type="button" class="btn btn--ghost drawer__close" @click="closePresets">
+        Закрыть
+      </button>
+    </header>
+    <div class="drawer__body">
+      <PresetList
+        :presets="presets"
+        :disabled="isRunning"
+        @select="applyPreset"
+        @remove="removePreset"
+      />
+    </div>
+  </aside>
 </template>
