@@ -36,6 +36,7 @@ h1 {
   --phase-fg: #e2e8f0;
   --phase-accent: #94a3b8;
 
+  min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -89,7 +90,7 @@ h1 {
 
 .display {
   flex: 1 1 auto;
-  min-height: 32vh;
+  min-height: 24vh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -116,7 +117,7 @@ h1 {
 
 .display__time {
   margin: 0;
-  font-size: clamp(4rem, 26vmin, 18rem);
+  font-size: clamp(3.5rem, min(26vmin, 24vh), 18rem);
   line-height: 0.95;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -456,6 +457,7 @@ h1 {
   display: flex;
   flex-direction: column;
   width: min(380px, 90vw);
+  height: 100vh;
   height: 100dvh;
   background: #0e1622;
   color: #e8edf2;
@@ -521,13 +523,115 @@ h1 {
   }
 }
 
+/* Short viewports: keep the whole screen visible without scrolling. */
+@media (max-height: 720px) {
+  .app {
+    gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .display {
+    min-height: 12vh;
+  }
+
+  .display__phase {
+    font-size: clamp(0.95rem, 2.6vmin, 1.4rem);
+  }
+
+  .display__round {
+    font-size: clamp(0.8rem, 2vmin, 1rem);
+  }
+
+  .display__time {
+    font-size: clamp(2.5rem, 20vh, 10rem);
+  }
+
+  .actions {
+    gap: 8px;
+  }
+
+  .actions .btn {
+    padding: 0.6em 1.5em;
+  }
+
+  .panel {
+    padding: 10px 12px;
+  }
+
+  .panel__title {
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+  }
+
+  .field {
+    gap: 3px;
+  }
+
+  .field__label {
+    font-size: 0.75rem;
+  }
+
+  .field__input {
+    padding: 0.4em 0.55em;
+    font-size: 0.95rem;
+  }
+
+  .form__save {
+    margin-top: 8px;
+    gap: 4px;
+  }
+}
+
+/* Very short viewports (small phones, landscape): trim everything but the timer. */
+@media (max-height: 560px) {
+  .app {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+
+  .display__time {
+    font-size: clamp(2.25rem, 17vh, 8rem);
+  }
+
+  .panel {
+    padding: 8px 10px;
+  }
+
+  .panel__title {
+    margin-bottom: 6px;
+  }
+
+  .app--work .form__save,
+  .app--rest .form__save {
+    display: none;
+  }
+}
+
 @media (max-width: 520px) {
   .form__fields {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .field__label {
+    font-size: 0.72rem;
+  }
+
+  .field__input {
+    padding: 0.45em 0.5em;
+    font-size: 1rem;
+  }
+
+  .field__unit {
+    font-size: 0.7rem;
   }
 
   .form__save-row {
-    flex-direction: column;
+    flex-wrap: wrap;
+  }
+
+  .form__save-row .btn {
+    white-space: nowrap;
   }
 }
 
