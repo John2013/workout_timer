@@ -25,6 +25,20 @@ describe('TimerDisplay', () => {
     expect(html).toContain('0:09')
   })
 
+  it('shows the preparation phase before the first set', async () => {
+    const html = await render(TimerDisplay, {
+      status: 'running',
+      phase: 'prepare',
+      round: 1,
+      totalRounds: 5,
+      remainingSeconds: 3,
+    })
+
+    expect(html).toContain('Подготовка')
+    expect(html).toContain('Подход 1 из 5')
+    expect(html).toContain('0:03')
+  })
+
   it('shows the rest phase', async () => {
     const html = await render(TimerDisplay, {
       status: 'running',

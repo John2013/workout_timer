@@ -55,6 +55,12 @@ h1 {
   --phase-accent: #94a3b8;
 }
 
+.app--prepare {
+  --phase-bg: #1e293b;
+  --phase-fg: #e2e8f0;
+  --phase-accent: #cbd5e1;
+}
+
 .app--work {
   --phase-bg: #78350f;
   --phase-fg: #fef3c7;
@@ -601,6 +607,7 @@ h1 {
     margin-bottom: 6px;
   }
 
+  .app--prepare .form__save,
   .app--work .form__save,
   .app--rest .form__save {
     display: none;

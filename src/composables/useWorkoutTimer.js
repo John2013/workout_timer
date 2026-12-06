@@ -8,6 +8,8 @@ const defaultCues = {
   cycle: () => playCue('cycle'),
 }
 
+export const PREPARE_SECONDS = 3
+
 /**
  * Timer state machine driven by an absolute phase deadline.
  * Recomputing the remaining time from the deadline keeps the countdown
@@ -26,6 +28,7 @@ export function createWorkoutTimer(options = {}) {
   let phaseEndsAt = 0
   let workMs = 0
   let restMs = 0
+  const prepareMs = PREPARE_SECONDS * 1000
   let intervalId = null
 
   const isRunning = computed(() => status.value === 'running')
@@ -58,7 +61,11 @@ export function createWorkoutTimer(options = {}) {
     let cue = null
 
     while (status.value === 'running' && now() >= phaseEndsAt) {
-      if (phase.value === 'work') {
+      if (phase.value === 'prepare') {
+        phase.value = 'work'
+        phaseEndsAt += workMs
+        cue = null
+      } else if (phase.value === 'work') {
         if (round.value >= totalRounds.value) {
           cue = 'cycle'
           finishCycle()
@@ -108,9 +115,9 @@ export function createWorkoutTimer(options = {}) {
     workMs = value.workSeconds * 1000
     restMs = value.restSeconds * 1000
     round.value = 1
-    phase.value = 'work'
+    phase.value = 'prepare'
     status.value = 'running'
-    phaseEndsAt = now() + workMs
+    phaseEndsAt = now() + prepareMs
     updateRemaining()
     intervalId = setInterval(tick, tickMs)
 

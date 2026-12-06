@@ -41,10 +41,15 @@ describe('useWorkoutTimer', () => {
 
     expect(timer.start({ workSeconds: 40, restSeconds: 20, rounds: 3 })).toBe(true)
     expect(timer.status.value).toBe('running')
-    expect(timer.phase.value).toBe('work')
+    expect(timer.phase.value).toBe('prepare')
     expect(timer.round.value).toBe(1)
     expect(timer.totalRounds.value).toBe(3)
+    expect(timer.remainingSeconds.value).toBe(3)
+
+    advance(3_000)
+    expect(timer.phase.value).toBe('work')
     expect(timer.remainingSeconds.value).toBe(40)
+    expect(cues.work).not.toHaveBeenCalled()
 
     advance(39_000)
     expect(timer.phase.value).toBe('work')
@@ -73,11 +78,49 @@ describe('useWorkoutTimer', () => {
     expect(cues.cycle).toHaveBeenCalledTimes(1)
   })
 
+  it('starts every cycle with a three second preparation phase', () => {
+    const { timer, cues, advance } = setup()
+
+    timer.start({ workSeconds: 40, restSeconds: 20, rounds: 3 })
+
+    expect(timer.phase.value).toBe('prepare')
+    expect(timer.remainingSeconds.value).toBe(3)
+    expect(timer.round.value).toBe(1)
+
+    advance(2_000)
+    expect(timer.phase.value).toBe('prepare')
+    expect(timer.remainingSeconds.value).toBe(1)
+
+    advance(1_000)
+    expect(timer.phase.value).toBe('work')
+    expect(timer.remainingSeconds.value).toBe(40)
+    expect(cues.work).not.toHaveBeenCalled()
+    expect(cues.rest).not.toHaveBeenCalled()
+    expect(cues.cycle).not.toHaveBeenCalled()
+  })
+
+  it('cancels the preparation phase when stopped', () => {
+    const { timer, cues, advance } = setup()
+
+    timer.start({ workSeconds: 40, restSeconds: 20, rounds: 3 })
+    advance(1_000)
+    timer.stop()
+
+    expect(timer.status.value).toBe('idle')
+    expect(timer.phase.value).toBeNull()
+
+    advance(10_000)
+    expect(timer.status.value).toBe('idle')
+    expect(cues.work).not.toHaveBeenCalled()
+    expect(cues.rest).not.toHaveBeenCalled()
+    expect(cues.cycle).not.toHaveBeenCalled()
+  })
+
   it('finishes after a single round without a rest phase', () => {
     const { timer, cues, advance } = setup()
 
     timer.start({ workSeconds: 10, restSeconds: 20, rounds: 1 })
-    advance(10_000)
+    advance(13_000)
 
     expect(timer.status.value).toBe('finished')
     expect(timer.phase.value).toBe('finished')
@@ -122,10 +165,11 @@ describe('useWorkoutTimer', () => {
     jump(100_000)
 
     expect(timer.status.value).toBe('running')
-    expect(timer.phase.value).toBe('rest')
+    expect(timer.phase.value).toBe('work')
     expect(timer.round.value).toBe(2)
-    expect(cues.work).toHaveBeenCalledTimes(1)
-    expect(cues.rest).not.toHaveBeenCalled()
+    expect(timer.remainingSeconds.value).toBe(3)
+    expect(cues.work).not.toHaveBeenCalled()
+    expect(cues.rest).toHaveBeenCalledTimes(1)
     expect(cues.cycle).not.toHaveBeenCalled()
   })
 

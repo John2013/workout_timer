@@ -24,6 +24,9 @@ const drawerClose = ref(null)
 
 const phaseClass = computed(() => {
   if (status.value === 'running') {
+    if (phase.value === 'prepare') {
+      return 'app--prepare'
+    }
     return phase.value === 'work' ? 'app--work' : 'app--rest'
   }
   if (status.value === 'finished') {

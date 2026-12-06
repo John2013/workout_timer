@@ -13,6 +13,9 @@ const phaseLabel = computed(() => {
   if (props.status === 'idle') {
     return 'Готов к старту'
   }
+  if (props.phase === 'prepare') {
+    return 'Подготовка'
+  }
   if (props.phase === 'work') {
     return 'Подход'
   }
