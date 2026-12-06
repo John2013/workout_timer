@@ -11,20 +11,13 @@ const FIELD_RULES = {
   rounds: { label: 'Количество повторений', min: LIMITS.minRounds, max: LIMITS.maxRounds },
 }
 
-export const CONFIG_FIELDS = Object.keys(FIELD_RULES)
+function parseInteger(raw) {
+  if (raw === '' || raw === null || raw === undefined) {
+    return null
+  }
 
-function parsePositiveInteger(raw) {
-  if (typeof raw === 'number') {
-    return Number.isInteger(raw) ? raw : null
-  }
-  if (typeof raw !== 'string') {
-    return null
-  }
-  const trimmed = raw.trim()
-  if (!/^\d+$/.test(trimmed)) {
-    return null
-  }
-  return Number(trimmed)
+  const parsed = Number(raw)
+  return Number.isInteger(parsed) ? parsed : null
 }
 
 /**
@@ -36,7 +29,7 @@ export function validateConfig(input) {
   const value = {}
 
   for (const [field, rule] of Object.entries(FIELD_RULES)) {
-    const parsed = parsePositiveInteger(input?.[field])
+    const parsed = parseInteger(input?.[field])
 
     if (parsed === null) {
       errors[field] = `${rule.label}: введите целое число`
