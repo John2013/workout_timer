@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { LIMITS } from '../lib/config.js'
 
 const props = defineProps({
   config: { type: Object, required: true },
@@ -10,9 +11,9 @@ const props = defineProps({
 const emit = defineEmits(['update:config', 'save'])
 
 const FIELDS = [
-  { key: 'workSeconds', label: 'Подход', unit: 'сек' },
-  { key: 'restSeconds', label: 'Отдых', unit: 'сек' },
-  { key: 'rounds', label: 'Повторения', unit: 'раз' },
+  { key: 'workSeconds', label: 'Подход', unit: 'сек', min: LIMITS.minSeconds, max: LIMITS.maxSeconds },
+  { key: 'restSeconds', label: 'Отдых', unit: 'сек', min: LIMITS.minSeconds, max: LIMITS.maxSeconds },
+  { key: 'rounds', label: 'Повторения', unit: 'раз', min: LIMITS.minRounds, max: LIMITS.maxRounds },
 ]
 
 const name = ref('')
@@ -53,8 +54,10 @@ function clearNameError() {
             :class="{ 'field__input--invalid': errors[field.key] }"
             :value="config[field.key]"
             :disabled="disabled"
-            type="text"
-            inputmode="numeric"
+            type="number"
+            :min="field.min"
+            :max="field.max"
+            step="1"
             autocomplete="off"
             :aria-invalid="Boolean(errors[field.key])"
             :aria-describedby="errors[field.key] ? `error-${field.key}` : undefined"

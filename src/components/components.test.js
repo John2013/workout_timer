@@ -71,6 +71,9 @@ describe('TimerForm', () => {
     expect(html).toContain('value="40"')
     expect(html).toContain('value="20"')
     expect(html).toContain('value="5"')
+    expect(html).toContain('type="number"')
+    expect(html).toContain('min="1"')
+    expect(html).toContain('step="1"')
   })
 
   it('renders validation errors and disables inputs', async () => {
